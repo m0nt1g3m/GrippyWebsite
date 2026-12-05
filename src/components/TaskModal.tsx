@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { createPortal } from "react-dom";
 import type { Todo, TodoInput } from "@/lib/types";
 import { Icon } from "./Icon";
 
@@ -15,14 +16,19 @@ export function TaskModal({ todo, onClose, onSave }: TaskModalProps) {
   const [content, setContent] = useState(todo?.content ?? "");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const titleId = useId();
   const contentId = useId();
   const headingId = useId();
 
   useEffect(() => {
-    inputRef.current?.focus();
+    setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (mounted) inputRef.current?.focus();
+  }, [mounted]);
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -70,7 +76,9 @@ export function TaskModal({ todo, onClose, onSave }: TaskModalProps) {
     }
   }
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <div
       className="modal-overlay"
       onMouseDown={(event) => {
@@ -147,6 +155,7 @@ export function TaskModal({ todo, onClose, onSave }: TaskModalProps) {
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
