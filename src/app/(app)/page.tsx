@@ -203,10 +203,6 @@ export default function TodayPage() {
               <i className="stat-dot stat-dot-teal" aria-hidden="true" />
               {doneCount} done
             </span>
-            <button type="button" className="hero-link" onClick={openCreate}>
-              Plan something
-              <Icon name="arrow-up-right" size={15} />
-            </button>
           </div>
         </div>
       </section>
