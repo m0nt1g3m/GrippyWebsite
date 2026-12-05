@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { Brand } from "./Brand";
 import { Splash } from "./Splash";
+import { ThemeToggle } from "./ThemeToggle";
 
 type AuthShellProps = {
   eyebrow: string;
@@ -77,6 +78,9 @@ export function AuthShell({ eyebrow, title, subtitle, children, footer }: AuthSh
       </section>
 
       <section className="auth-panel">
+        <div className="auth-panel-tools">
+          <ThemeToggle />
+        </div>
         <div className="auth-panel-inner">
           <div className="auth-mobile-brand">
             <Brand />

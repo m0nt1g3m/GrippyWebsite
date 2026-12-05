@@ -9,6 +9,7 @@ import { useToast } from "@/lib/toast";
 import { Avatar } from "./Avatar";
 import { Brand } from "./Brand";
 import { Icon, type IconName } from "./Icon";
+import { ThemeToggle } from "./ThemeToggle";
 
 const NAV: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "Today", icon: "sun" },
@@ -44,7 +45,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="shell">
       <aside className="sidebar">
         <div className="sidebar-top">
-          <Brand />
+          <div className="sidebar-brand-row">
+            <Brand />
+            <ThemeToggle />
+          </div>
           <p className="sidebar-tag">A quieter way to get things done.</p>
         </div>
 
@@ -105,11 +109,14 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <header className="mobile-bar">
         <Brand />
-        {user ? (
-          <Link href="/profile" className="mobile-avatar" aria-label="Open profile">
-            <Avatar name={user.username} src={user.avatar_url} size={34} />
-          </Link>
-        ) : null}
+        <div className="mobile-bar-actions">
+          <ThemeToggle />
+          {user ? (
+            <Link href="/profile" className="mobile-avatar" aria-label="Open profile">
+              <Avatar name={user.username} src={user.avatar_url} size={34} />
+            </Link>
+          ) : null}
+        </div>
       </header>
 
       <main className="main">{children}</main>
