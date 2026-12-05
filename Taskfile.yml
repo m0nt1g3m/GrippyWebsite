@@ -1,0 +1,52 @@
+version: '3'
+
+tasks:
+  install:
+    desc: Install dependencies from the lockfile
+    cmds:
+      - npm ci
+
+  dev:
+    desc: Run the Next.js development server
+    cmds:
+      - npm run dev
+
+  build:
+    desc: Production build
+    cmds:
+      - npm run build
+
+  typecheck:
+    desc: TypeScript check
+    cmds:
+      - npm run typecheck
+
+  up:
+    desc: Build and start the local frontend container
+    cmds:
+      - docker compose up -d --build
+
+  up-edge:
+    desc: Build and start the frontend behind EdgeProxy
+    cmds:
+      - docker compose -f docker-compose.yml -f docker-compose.edge.yml up -d --build
+
+  down:
+    desc: Stop the frontend container
+    cmds:
+      - docker compose down
+
+  restart:
+    desc: Restart the frontend container
+    cmds:
+      - docker compose restart frontend
+
+  logs:
+    desc: Follow container logs
+    cmds:
+      - docker compose logs -f --tail=100 frontend
+
+  ps:
+    desc: Show container status
+    cmds:
+      - docker compose ps

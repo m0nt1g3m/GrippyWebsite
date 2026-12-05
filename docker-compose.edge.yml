@@ -1,0 +1,33 @@
+# Production overlay for a host behind EdgeProxy.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.edge.yml up -d --build
+#
+# Requires the external Docker networks:
+#   - proxy_net  (shared with EdgeProxy)
+#   - grippy_app (created by the backend compose project)
+#
+# The domain is routed by EdgeProxy to grippy_frontend:3000. The API can be
+# routed separately to grippy_backend:8080 on /api/ so it stays usable without
+# the frontend.
+name: grippywebsite
+
+services:
+  frontend:
+    build:
+      args:
+        API_PROXY_TARGET: http://grippy_backend:8080
+    ports: !reset []
+    networks:
+      proxy_net:
+        aliases:
+          - grippy_frontend
+      grippy_app:
+        aliases:
+          - grippy_frontend
+
+networks:
+  proxy_net:
+    external: true
+  grippy_app:
+    external: true
+    name: grippy_app
