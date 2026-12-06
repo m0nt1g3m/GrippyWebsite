@@ -287,9 +287,9 @@ svg {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
   color: var(--ink);
-  font-size: 21px;
+  font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.055em;
   line-height: 1;
@@ -300,8 +300,8 @@ svg {
 }
 
 .brand-mark {
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   flex: none;
   object-fit: contain;
 }
@@ -676,12 +676,21 @@ svg {
   inset: 0 auto 0 0;
   z-index: 30;
   display: flex;
-  width: 258px;
+  width: 276px;
   flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 28px 20px 20px;
   border-right: 1px solid var(--line);
   background: var(--surface-glass);
   backdrop-filter: blur(18px);
+  transition:
+    transform 0.3s var(--ease),
+    visibility 0.3s var(--ease);
+}
+
+.sidebar-backdrop {
+  display: none;
 }
 
 .sidebar-brand-row {
@@ -689,6 +698,13 @@ svg {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+}
+
+.sidebar-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
 }
 
 .sidebar-tag {
@@ -877,7 +893,9 @@ svg {
   color: var(--ink-mute);
 }
 
-.theme-toggle {
+.theme-toggle,
+.sidebar-toggle,
+.bar-menu {
   width: 34px;
   height: 34px;
   flex: none;
@@ -886,10 +904,20 @@ svg {
   color: var(--ink-mute);
 }
 
-.theme-toggle:hover:not(:disabled) {
+.theme-toggle:hover:not(:disabled),
+.sidebar-toggle:hover:not(:disabled),
+.bar-menu:hover:not(:disabled) {
   border-color: transparent;
   background: var(--surface-strong);
   color: var(--ink);
+  transform: none;
+}
+
+.bar-brand-group {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
 }
 
 .mobile-bar-actions {
@@ -898,9 +926,17 @@ svg {
   gap: 8px;
 }
 
+.mobile-avatar {
+  display: inline-flex;
+  border-radius: 50%;
+}
+
 .main {
-  margin-left: 258px;
+  margin-left: 276px;
   padding: 38px clamp(24px, 3.6vw, 54px) 72px;
+  transition:
+    margin-left 0.3s var(--ease),
+    padding-top 0.3s var(--ease);
 }
 
 .page {
@@ -911,7 +947,8 @@ svg {
 }
 
 .mobile-bar,
-.mobile-nav {
+.mobile-nav,
+.desktop-bar {
   display: none;
 }
 
@@ -2821,9 +2858,39 @@ svg {
   color: var(--ink-soft);
 }
 
+[data-theme="dark"] .sidebar-backdrop {
+  background: rgba(0, 0, 0, 0.58);
+}
+
 /* ------------------------------------------------------------------ */
 /* Responsive                                                          */
 /* ------------------------------------------------------------------ */
+
+@media (min-width: 901px) {
+  .shell-sidebar-collapsed .sidebar {
+    visibility: hidden;
+    transform: translateX(-102%);
+  }
+
+  .shell-sidebar-collapsed .main {
+    margin-left: 0;
+    padding-top: 92px;
+  }
+
+  .desktop-bar {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 25;
+    display: flex;
+    height: 64px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 clamp(24px, 3.6vw, 54px);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-glass-bar);
+    backdrop-filter: blur(16px);
+  }
+}
 
 @media (hover: none) {
   .task-actions {
@@ -2912,7 +2979,31 @@ svg {
 
 @media (max-width: 900px) {
   .sidebar {
-    display: none;
+    z-index: 60;
+    width: min(304px, calc(100vw - 48px));
+    visibility: hidden;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    background: var(--paper-soft);
+    box-shadow: 24px 0 64px -36px rgba(0, 0, 0, 0.55);
+    transform: translateX(-102%);
+  }
+
+  .shell-mobile-open .sidebar {
+    visibility: visible;
+    transform: translateX(0);
+  }
+
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: block;
+    padding: 0;
+    border: 0;
+    background: rgba(20, 20, 20, 0.38);
+    backdrop-filter: blur(2px);
+    cursor: pointer;
+    animation: fade-in 0.2s var(--ease) both;
   }
 
   .main {
@@ -2934,13 +3025,12 @@ svg {
     backdrop-filter: blur(16px);
   }
 
-  .mobile-bar .brand {
-    font-size: 19px;
+  .bar-brand-group {
+    gap: 8px;
   }
 
-  .mobile-avatar {
-    display: inline-flex;
-    border-radius: 50%;
+  .mobile-bar .brand {
+    font-size: 22px;
   }
 
   .mobile-nav {

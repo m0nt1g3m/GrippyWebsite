@@ -5,6 +5,7 @@ export type IconName =
   | "moon"
   | "calendar"
   | "user"
+  | "menu"
   | "plus"
   | "check"
   | "trash"
@@ -50,6 +51,7 @@ const paths: Record<IconName, ReactNode> = {
       <circle cx="12" cy="7" r="4" />
     </>
   ),
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   plus: <path d="M12 5v14M5 12h14" />,
   check: <path d="M20 6 9 17l-5-5" />,
   trash: (

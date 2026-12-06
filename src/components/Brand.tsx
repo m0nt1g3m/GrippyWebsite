@@ -6,8 +6,8 @@ export function BrandMark() {
       className="brand-mark"
       src="/brand/logo-mark.png"
       alt=""
-      width={26}
-      height={26}
+      width={32}
+      height={32}
       aria-hidden="true"
       draggable={false}
     />

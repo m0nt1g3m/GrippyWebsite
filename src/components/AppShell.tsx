@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "@/lib/auth";
 import { useTodos } from "@/lib/todos";
 import { useToast } from "@/lib/toast";
@@ -28,8 +28,51 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const { todos } = useTodos();
   const { toast } = useToast();
+  const [isMobile, setIsMobile] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   const openCount = todos.filter((todo) => !todo.is_completed).length;
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 900px)");
+    const sync = () => {
+      setIsMobile(media.matches);
+      setSidebarOpen(!media.matches);
+    };
+
+    sync();
+    media.addEventListener("change", sync);
+
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (isMobile) {
+      setSidebarOpen(false);
+    }
+  }, [pathname, isMobile]);
+
+  useEffect(() => {
+    if (!isMobile || !sidebarOpen) return;
+
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [isMobile, sidebarOpen]);
+
+  useEffect(() => {
+    if (!sidebarOpen) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSidebarOpen(false);
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [sidebarOpen]);
 
   async function handleLogout() {
     try {
@@ -41,13 +84,49 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }
 
+  const shellClass = [
+    "shell",
+    !isMobile && !sidebarOpen ? "shell-sidebar-collapsed" : "",
+    isMobile && sidebarOpen ? "shell-mobile-open" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const sidebarToggleLabel = isMobile ? "Close menu" : "Hide sidebar";
+
   return (
-    <div className="shell">
-      <aside className="sidebar">
+    <div className={shellClass}>
+      {isMobile && sidebarOpen ? (
+        <button
+          type="button"
+          className="sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+          aria-label="Close menu"
+        />
+      ) : null}
+
+      <aside
+        id="app-sidebar"
+        className="sidebar"
+        aria-hidden={!sidebarOpen ? true : undefined}
+      >
         <div className="sidebar-top">
           <div className="sidebar-brand-row">
             <Brand />
-            <ThemeToggle />
+            <div className="sidebar-actions">
+              <ThemeToggle />
+              <button
+                type="button"
+                className="icon-button sidebar-toggle"
+                onClick={() => setSidebarOpen((open) => !open)}
+                aria-label={sidebarToggleLabel}
+                title={sidebarToggleLabel}
+                aria-controls="app-sidebar"
+                aria-expanded={sidebarOpen}
+              >
+                <Icon name={isMobile ? "x" : "menu"} size={18} />
+              </button>
+            </div>
           </div>
           <p className="sidebar-tag">A quieter way to get things done.</p>
         </div>
@@ -107,8 +186,48 @@ export function AppShell({ children }: { children: ReactNode }) {
         ) : null}
       </aside>
 
+      {!isMobile && !sidebarOpen ? (
+        <header className="desktop-bar">
+          <div className="bar-brand-group">
+            <button
+              type="button"
+              className="icon-button bar-menu"
+              onClick={() => setSidebarOpen(true)}
+              aria-label="Show sidebar"
+              title="Show sidebar"
+              aria-controls="app-sidebar"
+              aria-expanded={false}
+            >
+              <Icon name="menu" size={18} />
+            </button>
+            <Brand />
+          </div>
+          <div className="mobile-bar-actions">
+            <ThemeToggle />
+            {user ? (
+              <Link href="/profile" className="mobile-avatar" aria-label="Open profile">
+                <Avatar name={user.username} src={user.avatar_url} size={34} />
+              </Link>
+            ) : null}
+          </div>
+        </header>
+      ) : null}
+
       <header className="mobile-bar">
-        <Brand />
+        <div className="bar-brand-group">
+          <button
+            type="button"
+            className="icon-button bar-menu"
+            onClick={() => setSidebarOpen((open) => !open)}
+            aria-label={sidebarOpen ? "Close menu" : "Open menu"}
+            title={sidebarOpen ? "Close menu" : "Open menu"}
+            aria-controls="app-sidebar"
+            aria-expanded={sidebarOpen}
+          >
+            <Icon name="menu" size={18} />
+          </button>
+          <Brand />
+        </div>
         <div className="mobile-bar-actions">
           <ThemeToggle />
           {user ? (
